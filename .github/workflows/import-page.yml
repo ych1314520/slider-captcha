@@ -1,0 +1,29 @@
+name: import-page
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download page
+        run: |
+          curl -L --retry 3 --retry-delay 2 -o index.html "https://aka.doubaocdn.com/s/O2NfgjZAd6"
+          ls -l index.html
+          head -c 200 index.html
+
+      - name: Commit page
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "feat: 导入滑块校验页"
+          git push
