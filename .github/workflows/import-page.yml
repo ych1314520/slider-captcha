@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   import:
@@ -18,7 +20,6 @@ jobs:
         run: |
           curl -L --retry 3 --retry-delay 2 -o index.html "https://aka.doubaocdn.com/s/O2NfgjZAd6"
           ls -l index.html
-          head -c 200 index.html
 
       - name: Commit page
         run: |
@@ -27,3 +28,10 @@ jobs:
           git add index.html
           git diff --cached --quiet || git commit -m "feat: 导入滑块校验页"
           git push
+
+      - name: Enable Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" \
+            -f "source[branch]=main" -f "source[path]=/" && echo "pages enabled" || echo "pages api denied"
